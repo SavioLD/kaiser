@@ -74,6 +74,7 @@ button,a,label,input{-webkit-tap-highlight-color:rgba(152,34,34,.22)}
 h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1.15;letter-spacing:-.015em;color:var(--brand-900);overflow-wrap:break-word}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
+[hidden]{display:none!important}
 
 /* ---------- topbar ---------- */
 .topbar{position:fixed;inset:0 0 auto 0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(255,255,255,.93);border-bottom:1px solid var(--line)}
@@ -427,12 +428,12 @@ footer{padding:52px 0 36px;background:var(--brand-900);color:#d6d1cf}
     <h2 class="sec-title">Wir bauen Nutzfahrzeuge.<br />Und suchen Leute, die das können.</h2>
     <p class="sec-lead">Alle Stellen am Standort Ascheberg – Lüdinghauser Straße 49. Such dir die Position aus, die zu dir passt, und bewirb dich in unter 60&nbsp;Sekunden.</p>
 
-    <div class="jobs__groupline"><h3>Dringend gesucht</h3></div>
-    <p class="jobs__groupnote">Hier haben wir aktuell den größten Bedarf – wir melden uns besonders schnell zurück.</p>
+    <div class="jobs__groupline" id="groupPrio"><h3>Dringend gesucht</h3></div>
+    <p class="jobs__groupnote" id="groupPrioNote">Hier haben wir aktuell den größten Bedarf – wir melden uns besonders schnell zurück.</p>
     <div class="job-grid" id="jobGridPrio"></div>
 
-    <div class="jobs__groupline"><h3>Außerdem offen</h3></div>
-    <p class="jobs__groupnote">Ebenfalls ausgeschrieben – mit demselben kurzen Bewerbungsweg.</p>
+    <div class="jobs__groupline" id="groupRest"><h3>Außerdem offen</h3></div>
+    <p class="jobs__groupnote" id="groupRestNote">Ebenfalls ausgeschrieben – mit demselben kurzen Bewerbungsweg.</p>
     <div class="job-grid" id="jobGridRest"></div>
   </div>
 </section>
@@ -579,7 +580,6 @@ footer{padding:52px 0 36px;background:var(--brand-900);color:#d6d1cf}
       <details><summary>Wie viel Urlaub bekomme ich?</summary><div class="faq__a">30 Tage – und wir haben <strong>keinen festen Betriebsurlaub</strong>. Du kannst deinen Urlaub also flexibel dann nehmen, wenn er zu dir passt.</div></details>
       <details><summary>Gibt es Sonderzahlungen?</summary><div class="faq__a">Ja: Urlaubsgeld und Weihnachtsgeld. Dazu kommen vermögenswirksame Leistungen mit Arbeitgeberanteil nach der Probezeit, ein Fitnessstudio-Zuschuss bis zur steuerfreien Sachbezugsgrenze und JobRad nach längerer Betriebszugehörigkeit.</div></details>
       <details><summary>Wie sieht es mit der Altersvorsorge aus?</summary><div class="faq__a">Eine betriebliche Altersvorsorge gehört bei uns nicht zum Standardpaket. Wenn du bereits einen bestehenden Vertrag mitbringst, schauen wir uns das gerne individuell an und prüfen, ob und wie er fortgeführt werden kann. Sprich uns im Gespräch einfach darauf an.</div></details>
-      <details><summary>Kann ich auch mitten im Ausbildungsjahr noch einsteigen?</summary><div class="faq__a">Ja. Für unsere Ausbildungsplätze ist ein Einstieg in das bereits begonnene Ausbildungsjahr in der Regel noch bis ca. <strong>01.11.</strong> möglich. Melde dich am besten zügig – je früher, desto besser.</div></details>
       <details><summary>Wie schnell bekomme ich eine Rückmeldung?</summary><div class="faq__a">Wir melden uns persönlich und schnell – in der Regel telefonisch für ein kurzes, lockeres Erstgespräch.</div></details>
       <details><summary>Was genau macht Kaiser Fahrzeugbau?</summary><div class="faq__a">Wir sind ein Familienunternehmen aus Ascheberg im Nutzfahrzeugbau. Wir bauen, montieren und reparieren Aufbauten und Komponenten an Nutzfahrzeugen – mit eigener Konstruktionsabteilung für kundenspezifische Sonderlösungen und einer eigenen Werkstatt für Wartung und Instandsetzung.</div></details>
       <details><summary>Wer sieht meine Daten?</summary><div class="faq__a">Nur die für das Recruiting zuständigen Personen bei der Kaiser Fahrzeugbau GmbH. Deine Daten werden gemäß Art. 6 Abs. 1 lit. a DSGVO ausschließlich zur Bearbeitung deiner Bewerbung verwendet.</div></details>
@@ -841,7 +841,7 @@ footer{padding:52px 0 36px;background:var(--brand-900);color:#d6d1cf}
       ]
     },
     {
-      key:"personal", title:"Personalsachbearbeitung / Lohnbuchhaltung (m/w/d)", kurz:"Personal & Lohn",
+      key:"personal", aktiv:false, title:"Personalsachbearbeitung / Lohnbuchhaltung (m/w/d)", kurz:"Personal & Lohn",
       icon:ICONS.buero, prio:false, webhook:WH.personal, emp:"FULL_TIME",
       teaser:"Lohnabrechnung · Personalbetreuung",
       hook:"Lohn- und Gehaltsabrechnung und Personalbetreuung in einem Familienunternehmen – in Vollzeit oder Teilzeit.",
@@ -902,7 +902,7 @@ footer{padding:52px 0 36px;background:var(--brand-900);color:#d6d1cf}
       ]
     },
     {
-      key:"ausbildung", title:"Ausbildung (m/w/d)", kurz:"Ausbildung",
+      key:"ausbildung", aktiv:false, title:"Ausbildung (m/w/d)", kurz:"Ausbildung",
       icon:ICONS.ausbildung, prio:false, webhook:WH.ausbildung, emp:"FULL_TIME",
       teaser:"Fahrzeugbau oder Kfz-Service",
       hook:"Deine Ausbildung im Nutzfahrzeugbau – Richtung Fahrzeugbau oder Richtung Kfz-Service und Servicetechnik.",
@@ -964,6 +964,19 @@ footer{padding:52px 0 36px;background:var(--brand-900);color:#d6d1cf}
       ]
     }
   ];
+
+  /* ---------------------------------------------------------------------
+     AKTIVE STELLEN
+     JOBS_KATALOG ist die vollstaendige Liste, JOBS enthaelt nur die
+     aktuell ausgeschriebenen. Eine Stelle pausieren heisst: aktiv:false
+     im Katalog setzen. Wieder aufnehmen: das eine Wort loeschen. Daran
+     haengen Stellenkarten, Formularauswahl, Fragenkatalog, Deeplinks und
+     die JobPosting-Structured-Data - es ist nur diese eine Stelle zu
+     aendern.
+     Pausiert (Stand 27.11.2026): personal, ausbildung.
+     --------------------------------------------------------------------- */
+  var JOBS_KATALOG = JOBS;
+  JOBS = JOBS_KATALOG.filter(function(j){ return j.aktiv !== false; });
 
   function jobByKey(k){ for (var i=0;i<JOBS.length;i++){ if (JOBS[i].key===k) return JOBS[i]; } return null; }
   function jobByTitle(t){ for (var i=0;i<JOBS.length;i++){ if (JOBS[i].title===t) return JOBS[i]; } return null; }
@@ -1044,6 +1057,15 @@ footer{padding:52px 0 36px;background:var(--brand-900);color:#d6d1cf}
     var gp = document.getElementById("jobGridPrio"), gr = document.getElementById("jobGridRest");
     gp.setAttribute("data-count", prio.length); gp.innerHTML = prio.map(jobCard).join("");
     gr.setAttribute("data-count", rest.length); gr.innerHTML = rest.map(jobCard).join("");
+    /* Eine leere Gruppe wird komplett ausgeblendet. Bleibt nur eine
+       Gruppe uebrig, entfaellt auch deren Ueberschrift - sonst stuende
+       ueber den Karten die Rubrik "Dringend gesucht", zu der es gar
+       keine zweite Gruppe mehr gibt. */
+    function zeige(ids, an){ ids.forEach(function(id){ var el=document.getElementById(id); if(el) el.hidden = !an; }); }
+    var beideGruppen = prio.length > 0 && rest.length > 0;
+    zeige(["groupPrio","groupPrioNote"], beideGruppen);
+    zeige(["groupRest","groupRestNote","jobGridRest"], rest.length > 0);
+    if (!beideGruppen) gp.style.marginTop = "44px";
   })();
 
   /* ---------- JobPosting Structured Data aus derselben Config ---------- */

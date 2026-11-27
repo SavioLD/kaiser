@@ -9,7 +9,7 @@ catch { ({ chromium } = require_('playwright-core')); }
 import {fileURLToPath} from 'url';
 import {dirname,join} from 'path';
 const URL = 'file://'+join(dirname(fileURLToPath(import.meta.url)),'..','index.html');
-const JOBS = ['mechatroniker','fahrzeugelektriker','fahrzeugbauer','personal','ausbildung'];
+const JOBS = ['mechatroniker','fahrzeugelektriker','fahrzeugbauer'];
 let fails = 0;
 const bad = (m) => { fails++; console.log('  ✗ ' + m); };
 const ok  = (m) => console.log('  ✓ ' + m);
@@ -21,7 +21,7 @@ async function newPage(viewport) {
   const ctx = await browser.newContext({ viewport, isMobile: viewport.width < 500, hasTouch: viewport.width < 500 });
   const page = await ctx.newPage();
   const sent = [];
-  await page.route('**api-v2.lead-table.com**', async (route) => {
+  await page.route(/lead-table\.com|recruiting\.laendle-digital\.com/, async (route) => {
     sent.push({ url: route.request().url(), body: route.request().postData() });
     await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
   });
@@ -175,15 +175,20 @@ console.log('\n=== 5. OPTIONALE FRAGE: weiter + als nicht erfüllt markiert ==='
 }
 
 console.log('\n=== 6. DEEPLINK ?stelle= ===');
-for (const k of ['mechatroniker','fahrzeugelektriker','fahrzeugbauer','personal','ausbildung','kfz-elektrik','azubi']) {
+// aktive Keys muessen vorwaehlen; pausierte Stellen duerfen NICHT mehr greifen
+const AKTIV = ['mechatroniker','fahrzeugelektriker','fahrzeugbauer','kfz-elektrik','karosserie'];
+const PAUSIERT = ['personal','lohnbuchhaltung','ausbildung','azubi'];
+for (const k of [...AKTIV, ...PAUSIERT]) {
   const { page, ctx } = await newPage({ width: 390, height: 844 });
   await page.goto(URL + '?stelle=' + k);
   await page.waitForTimeout(250);
   const label = await page.textContent('#stepLabel');
   const h1 = await page.textContent('#heroTitle');
   const stelleHidden = await page.evaluate(() => document.getElementById('stepStelle').hidden);
-  console.log(`  ${k.padEnd(20)} -> Hero "${h1}" | ${label} | Auswahlschritt übersprungen: ${stelleHidden}`);
-  if (!stelleHidden) bad(`${k}: Auswahlschritt nicht übersprungen`);
+  const sollVorwaehlen = AKTIV.includes(k);
+  console.log(`  ${k.padEnd(20)} -> Hero "${h1}" | ${label} | vorgewählt: ${stelleHidden}`);
+  if (sollVorwaehlen && !stelleHidden) bad(`${k}: Auswahlschritt nicht übersprungen`);
+  if (!sollVorwaehlen && stelleHidden) bad(`${k}: pausierte Stelle wird noch vorgewählt`);
   await ctx.close();
 }
 
@@ -204,10 +209,25 @@ console.log('\n=== 8. DESKTOP-RENDER ===');
     hscroll: document.documentElement.scrollWidth > window.innerWidth
   }));
   console.log('  ', JSON.stringify(counts));
-  if (counts.prio === 3 && counts.rest === 2) ok('3 Prio-Stellen + 2 weitere'); else bad('Stellenanzahl falsch');
+  if (counts.prio === 3 && counts.rest === 0) ok('3 aktive Stellen, keine zweite Gruppe'); else bad(`Stellenanzahl falsch: prio=${counts.prio} rest=${counts.rest}`);
   if (!counts.hscroll) ok('Kein horizontaler Scroll'); else bad('Horizontaler Scroll');
+  // Pausierte Stellen duerfen weder in Karten, Formularauswahl, FAQ noch Structured Data stehen
+  const leichen = await page.evaluate(() => {
+    const txt = document.body.innerText;
+    const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent).join(' ');
+    const sel = [...document.querySelectorAll('input[name="stelle"]')].map(i => i.value).join(' ');
+    const treffer = [];
+    ['Personalsachbearbeitung','Lohnbuchhaltung','Ausbildung (m/w/d)','Ausbildungsjahr','Personal & Lohn'].forEach(w => {
+      if (txt.includes(w)) treffer.push(w + ' (Seitentext)');
+      if (ld.includes(w))  treffer.push(w + ' (Structured Data)');
+      if (sel.includes(w)) treffer.push(w + ' (Formularauswahl)');
+    });
+    return treffer;
+  });
+  if (!leichen.length) ok('Pausierte Stellen tauchen nirgends mehr auf');
+  else bad('Pausierte Stelle noch sichtbar: ' + leichen.join(', '));
   if (errors.length) bad('JS-Fehler: ' + errors.join('|'));
-  await page.screenshot({ path: new URL('./desktop.png', import.meta.url).pathname, fullPage: false });
+  await page.screenshot({ path: join(dirname(fileURLToPath(import.meta.url)), 'desktop.png'), fullPage: false });
   await ctx.close();
 }
 

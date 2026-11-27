@@ -8,7 +8,7 @@ catch { ({ chromium } = require_('playwright-core')); }
 import {fileURLToPath} from 'url';
 import {dirname,join} from 'path';
 const URL='file://'+join(dirname(fileURLToPath(import.meta.url)),'..','index.html');
-const JOBS=['mechatroniker','fahrzeugelektriker','fahrzeugbauer','personal','ausbildung'];
+const JOBS=['mechatroniker','fahrzeugelektriker','fahrzeugbauer'];
 let fails=0; const bad=m=>{fails++;console.log('  ✗ '+m)}; const ok=m=>console.log('  ✓ '+m);
 const browser=await chromium.launch();
 
@@ -61,7 +61,7 @@ for (const vp of [{width:320,height:568},{width:360,height:640},{width:375,heigh
     const ctx=await browser.newContext({viewport:vp,isMobile:true,hasTouch:true});
     const page=await ctx.newPage();
     const jsErrors=[]; page.on('pageerror',e=>jsErrors.push(String(e)));
-    await page.route('**api-v2.lead-table.com**',r=>r.fulfill({status:200,body:'{}'}));
+    await page.route(/lead-table\.com|recruiting\.laendle-digital\.com/,r=>r.fulfill({status:200,body:'{}'}));
     await page.goto(URL);
     await page.evaluate(()=>document.querySelector('#bewerbung').scrollIntoView());
     await settle(page);

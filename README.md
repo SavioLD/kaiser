@@ -4,19 +4,24 @@ Recruiting-Landingpage der **Kaiser Fahrzeugbau GmbH**, Ascheberg.
 Aufbau und Sektionsreihenfolge 1:1 wie die ALWA-Referenzseite, Texte und CI
 auf Kaiser Fahrzeugbau angepasst.
 
-Ausgeschriebene Stellen – **und ausschließlich diese fünf**:
+Aktuell ausgeschriebene Stellen – **und ausschließlich diese drei**:
 
 | Priorität | Stelle | Lead-Table-Kachel (tableID) |
 |---|---|---|
 | **Dringend gesucht** | Mechatroniker (m/w/d) | `6ac36607199534b0eb10c2c5` |
 | **Dringend gesucht** | Fahrzeugelektriker / Kfz-Elektrik (m/w/d) | `6ac3667e199534b0eb11852d` |
 | **Dringend gesucht** | Fahrzeugbauer / Karosserie (m/w/d) | `6ac3670adb4bfecb20ad4254` |
-| Außerdem offen | Personalsachbearbeitung / Lohnbuchhaltung (m/w/d) | `6ac36723db4bfecb20ad72e6` |
-| Außerdem offen | Ausbildung (m/w/d) | `6ac36747199534b0eb1323ab` |
 
-Die drei priorisierten Stellen stehen in einem eigenen Block **„Dringend
-gesucht"** ganz oben, mit rotem Badge und hervorgehobener Karte. Es gibt
-bewusst **keine** Sammelbegriffe, keine Initiativbewerbung, keinen Bereich
+**Pausiert (seit 27.11.2026):** Personalsachbearbeitung / Lohnbuchhaltung
+(`6ac36723db4bfecb20ad72e6`) und Ausbildung (`6ac36747199534b0eb1323ab`).
+Beide sind **nicht gelöscht**, sondern im Katalog mit `aktiv:false`
+markiert – siehe „Stelle pausieren und wieder aufnehmen". Solange nur eine
+Gruppe übrig ist, blendet die Seite die Rubriken „Dringend gesucht" und
+„Außerdem offen" automatisch aus; das Badge auf den Karten bleibt.
+
+Alle drei sind priorisiert (`prio:true`) und tragen das rote Badge
+**„Dringend gesucht"** auf einer hervorgehobenen Karte. Es gibt bewusst
+**keine** Sammelbegriffe, keine Initiativbewerbung, keinen Bereich
 „weitere offene Stellen" und keine Verlinkung auf andere Vakanzen.
 
 ## Inhalt
@@ -95,7 +100,7 @@ das ist **ein** Eintrag in `JOBS` (`key:"personal"` → `must`, `profil`, `frage
 
 ## Stellen pflegen
 
-Alle fünf Stellen stehen in **einer** Config (`var JOBS` im `<script>` am
+Alle Stellen stehen in **einer** Config (`var JOBS` im `<script>` am
 Seitenende). Sie speist gleichzeitig:
 
 - die Stellenkarten in „Offene Stellen" (Prio-Block und „Außerdem offen")
@@ -131,6 +136,29 @@ genau einmal in `var BENEFITS`. Sie werden in jede Stellenkarte unter
 Der Block **„Das setzen wir voraus"** einer Stelle enthält exakt die
 K.-o.-Kriterien, die das Screening später prüft – so verlangt die Anzeige
 nichts anderes als das Formular.
+
+## Stelle pausieren und wieder aufnehmen
+
+Eine Stelle wird **nicht gelöscht**, sondern im Katalog auf inaktiv gesetzt –
+so bleiben Texte, Fragenkatalog und Webhook erhalten und das Wiederaufnehmen
+ist ein Wort:
+
+```js
+{ key:"ausbildung", aktiv:false, title:"Ausbildung (m/w/d)", … }
+//               ^^^^^^^^^^^^  löschen = Stelle ist wieder online
+```
+
+Direkt hinter dem Katalog filtert die Seite:
+
+```js
+var JOBS_KATALOG = JOBS;
+JOBS = JOBS_KATALOG.filter(function(j){ return j.aktiv !== false; });
+```
+
+Daran hängen automatisch: Stellenkarten, Formularauswahl, Fragenkatalog,
+Deeplinks und die JobPosting-Structured-Data. Ein Deeplink auf eine
+pausierte Stelle (`?stelle=ausbildung`) wählt nichts mehr vor, sondern
+zeigt die normale Stellenauswahl – die Seite bleibt also funktionsfähig.
 
 ## Das Formular
 
@@ -283,7 +311,9 @@ Testskripte unter `tests/`:
   ausgeblendet, **kein Request** an die Lead Table.
 - Optionale Frage nicht erfüllt: Bewerber läuft normal weiter, Antwort wird
   übertragen und in `nicht_erfuellt` markiert.
-- Alle fünf Stellen senden an **fünf unterschiedliche** Kacheln.
+- Alle aktiven Stellen senden an **unterschiedliche** Kacheln.
+- Pausierte Stellen tauchen weder in den Karten noch in der Formularauswahl,
+  im FAQ oder in der Structured Data auf.
 - Payload je Stelle geprüft: keine doppelten Keys, kein kombiniertes
   Namensfeld, Name/Telefon/E-Mail je genau einmal und im richtigen Feld.
 - Deeplinks für alle Stellen inkl. Aliase.
